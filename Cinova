@@ -1,0 +1,422 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080810">
+<title>CINOVA | Global Entertainment</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#080810;color:white;font-family:Arial,sans-serif;padding-bottom:70px}
+header{height:65px;background:#11111d;display:flex;align-items:center;justify-content:space-between;padding:0 5%;position:sticky;top:0;z-index:5;border-bottom:1px solid #29293c}
+.logo{font-size:28px;font-weight:900;letter-spacing:2px}
+.logo span{color:#a855f7}
+button{cursor:pointer}
+.nav{display:flex;gap:20px}
+.nav button{background:none;border:0;color:#ccc;font-size:14px}
+.nav button:hover{color:#bd79ff}
+.login-btn,.primary{background:#963cf0;color:white;border:0;padding:11px 18px;border-radius:8px;font-weight:bold}
+.search{width:90%;max-width:650px;margin:22px auto;display:flex;background:#181824;border:1px solid #333345;border-radius:10px;overflow:hidden}
+.search input{flex:1;background:none;border:0;outline:none;color:white;padding:14px}
+.search button{background:#963cf0;color:white;border:0;padding:0 20px}
+.page{display:none}.page.active{display:block}
+.hero{width:90%;margin:20px auto;min-height:320px;padding:35px;border-radius:18px;background:linear-gradient(110deg,#130d28,#452065,#141322);display:flex;flex-direction:column;justify-content:end}
+.hero small{color:#d8adff;letter-spacing:3px}
+.hero h1{font-size:clamp(30px,5vw,54px);margin:15px 0}
+.hero p{color:#ddd;max-width:520px;line-height:1.6}
+section{width:90%;margin:32px auto}
+.heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.heading h2{font-size:22px}
+.heading span{color:#b879ff;font-size:13px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:16px}
+.card{background:#171725;border:1px solid #303044;border-radius:12px;overflow:hidden}
+.poster{height:190px;display:flex;align-items:center;justify-content:center;font-size:43px;background:linear-gradient(145deg,#39224f,#12121f)}
+.poster img{width:100%;height:100%;object-fit:cover}
+.info{padding:12px}
+.info h3{font-size:15px;margin-bottom:7px}
+.info p{color:#aaa;font-size:12px}
+.stats{display:flex;gap:9px;margin-top:10px;color:#bcb5c9;font-size:12px;flex-wrap:wrap}
+.card-actions{display:flex;gap:7px;margin-top:12px;flex-wrap:wrap}
+.card-actions button{border:0;border-radius:6px;padding:7px 9px;background:#303044;color:white;font-size:12px}
+.card-actions button.active{color:#d39bff}
+.form-box{max-width:440px;width:90%;margin:35px auto;background:#171725;padding:25px;border:1px solid #33334a;border-radius:15px}
+.form-box h2{margin-bottom:15px}
+.form-box input,.form-box textarea,.form-box select{width:100%;padding:13px;margin:9px 0;background:#090912;color:white;border:1px solid #37374d;border-radius:8px}
+.form-box label{display:block;color:#ccc;margin-top:10px;font-size:13px}
+.form-box button{margin-top:12px}
+.form-box a{color:#bd83ff;cursor:pointer}
+.player{width:90%;max-width:900px;margin:35px auto}
+.player video{width:100%;background:black;border-radius:12px;max-height:500px}
+.comment{padding:12px 0;border-bottom:1px solid #333}
+.muted{color:#999;font-size:13px}
+.empty{text-align:center;color:#999;padding:30px}
+.profile{text-align:center;padding:30px}
+.avatar{width:85px;height:85px;border-radius:50%;background:#6735a3;display:grid;place-items:center;font-size:35px;margin:0 auto 15px}
+footer{text-align:center;padding:28px;color:#888;border-top:1px solid #29293c;margin-top:40px;font-size:13px}
+.mobile{display:none;position:fixed;bottom:0;left:0;width:100%;background:#151522;justify-content:space-around;padding:13px 5px;z-index:10;border-top:1px solid #333}
+.mobile button{background:none;color:white;border:0;font-size:12px}
+@media(max-width:650px){
+ .nav{display:none}.mobile{display:flex}
+ .hero{min-height:260px;padding:23px}
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .poster{height:165px}
+}
+</style>
+</head>
+<body>
+
+<header>
+ <div class="logo">CINO<span>VA</span></div>
+ <nav class="nav">
+  <button onclick="page('home')">Home</button>
+  <button onclick="page('browse')">Browse</button>
+  <button onclick="page('shorts')">Shorts</button>
+  <button onclick="page('mylist')">My List</button>
+  <button onclick="page('upload')">Upload</button>
+ </nav>
+ <button class="login-btn" id="accountBtn" onclick="page('auth')">Login</button>
+</header>
+
+<div class="search">
+ <input id="search" placeholder="Search movies, series and creators...">
+ <button onclick="searchVideos()">Search</button>
+</div>
+
+<main>
+<div class="page active" id="home">
+ <div class="hero">
+  <small>WELCOME TO CINOVA GLOBAL</small>
+  <h1>Entertainment Without Borders.</h1>
+  <p>Discover movies, series, short videos and creators from around the world.</p>
+  <button class="primary" style="width:max-content;margin-top:20px" onclick="page('browse')">Explore Now</button>
+ </div>
+ <section>
+  <div class="heading"><h2>Trending Worldwide</h2><span>GLOBAL</span></div>
+  <div class="grid" id="homeGrid"></div>
+ </section>
+</div>
+
+<div class="page" id="browse">
+ <section>
+  <div class="heading"><h2>Explore CINOVA</h2><span>ALL COUNTRIES</span></div>
+  <div class="grid" id="browseGrid"></div>
+ </section>
+</div>
+
+<div class="page" id="shorts">
+ <section><h2>Short Videos</h2><p class="muted">Discover short-form entertainment.</p><div class="grid" id="shortGrid"></div></section>
+</div>
+
+<div class="page" id="mylist">
+ <section><h2>My List</h2><div class="grid" id="listGrid"></div></section>
+</div>
+
+<div class="page" id="auth">
+ <div class="form-box">
+  <h2 id="authTitle">Welcome to CINOVA</h2>
+  <p class="muted">Your global entertainment account.</p>
+  <form id="authForm">
+   <label>Email Address</label>
+   <input type="email" id="email" required placeholder="name@example.com">
+   <label>Password</label>
+   <input type="password" id="password" required minlength="6" placeholder="Minimum 6 characters">
+   <button class="primary" style="width:100%" id="authSubmit">Login</button>
+  </form>
+  <p style="margin-top:17px;font-size:13px" id="switchText">New to CINOVA? <a onclick="toggleAuth()">Create Account</a></p>
+  <p class="muted" style="margin-top:15px">Demo account system only. Secure online authentication requires a backend.</p>
+ </div>
+</div>
+
+<div class="page" id="upload">
+ <div class="form-box">
+  <h2>Upload Video</h2>
+  <form id="uploadForm">
+   <label>Video Title</label>
+   <input id="title" required>
+   <label>Description</label>
+   <textarea id="description"></textarea>
+   <label>Category</label>
+   <select id="category">
+    <option>Movies</option><option>Drama</option>
+    <option>Music</option><option>Entertainment</option>
+    <option>Shorts</option><option>Documentary</option>
+   </select>
+   <label>Creator Name</label>
+   <input id="creator" required placeholder="Your creator name">
+   <label>Video File</label>
+   <input type="file" id="videoFile" accept="video/*" required>
+   <label>Poster Image</label>
+   <input type="file" id="posterFile" accept="image/*">
+   <button class="primary">Add Video</button>
+  </form>
+  <p class="muted">Local demo upload. Permanent global storage will be connected through the backend.</p>
+ </div>
+</div>
+
+<div class="page" id="player">
+ <div class="player">
+  <video id="videoPlayer" controls playsinline></video>
+  <h2 id="videoTitle" style="margin-top:15px"></h2>
+  <p id="videoDesc" class="muted" style="margin:10px 0"></p>
+  <p id="videoStats" class="muted"></p>
+  <div style="display:flex;gap:10px;margin:15px 0;flex-wrap:wrap">
+   <button class="primary" id="likeButton">♡ Like</button>
+   <button class="primary" id="followButton">+ Follow</button>
+  </div>
+  <h3>Comments</h3>
+  <form id="commentForm" style="display:flex;gap:8px;margin:12px 0">
+   <input id="commentInput" placeholder="Write a comment..." style="flex:1;padding:12px;background:#191927;color:white;border:1px solid #444;border-radius:8px">
+   <button class="primary">Post</button>
+  </form>
+  <div id="comments"></div>
+ </div>
+</div>
+
+<div class="page" id="profile">
+ <section class="profile">
+  <div class="avatar">C</div>
+  <h2 id="profileEmail">Creator</h2>
+  <p class="muted">CINOVA Global Member</p>
+  <button class="primary" onclick="logout()">Logout</button>
+ </section>
+</div>
+</main>
+
+<div class="mobile">
+ <button onclick="page('home')">⌂<br>Home</button>
+ <button onclick="page('browse')">▣<br>Browse</button>
+ <button onclick="page('shorts')">▶<br>Shorts</button>
+ <button onclick="page('mylist')">♡<br>My List</button>
+ <button onclick="page('profile')">◉<br>Account</button>
+</div>
+
+<footer>
+ <div class="logo">CINO<span>VA</span></div>
+ <p style="margin-top:12px">Entertainment Without Borders.</p>
+ <p style="margin-top:10px;color:#c18cff">Made in Stellara Company</p>
+ <p style="margin-top:8px">© 2026 CINOVA. All Rights Reserved.</p>
+</footer>
+
+<script>
+const sample=[
+ {id:1,title:"Global Cinema",creator:"CINOVA Studios",category:"Movies",views:1250000,likes:85000,poster:"🎬"},
+ {id:2,title:"World Stories",creator:"Global Creators",category:"Drama",views:10500,likes:1200,poster:"🌍"},
+ {id:3,title:"Music Universe",creator:"Music World",category:"Music",views:45000000,likes:2500000,poster:"🎵"},
+ {id:4,title:"Beyond Borders",creator:"Independent Films",category:"Documentary",views:1500,likes:120,poster:"🌌"},
+ {id:5,title:"Creator Spotlight",creator:"CINOVA Creators",category:"Shorts",views:890000,likes:45000,poster:"✨"},
+ {id:6,title:"Cinema Stories",creator:"World Films",category:"Movies",views:120000,likes:9000,poster:"🎥"}
+];
+
+let videos=sample.map(v=>({...v,comments:[],followers:[]}));
+let favorites=JSON.parse(localStorage.getItem('cinova_list')||'[]');
+let liked=JSON.parse(localStorage.getItem('cinova_likes')||'[]');
+let current=null;
+let registerMode=false;
+let user=localStorage.getItem('cinova_user')||'';
+
+function compact(n){
+ if(n>=1e12)return (n/1e12).toFixed(1).replace(/\.0$/,'')+'T';
+ if(n>=1e9)return (n/1e9).toFixed(1).replace(/\.0$/,'')+'B';
+ if(n>=1e6)return (n/1e6).toFixed(1).replace(/\.0$/,'')+'M';
+ if(n>=1e3)return (n/1e3).toFixed(1).replace(/\.0$/,'')+'K';
+ return String(n);
+}
+
+function page(id){
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ window.scrollTo(0,0);
+ if(id==='mylist')renderList();
+ if(id==='profile')document.getElementById('profileEmail').textContent=user||'Guest';
+}
+
+function save(){
+ localStorage.setItem('cinova_list',JSON.stringify(favorites));
+ localStorage.setItem('cinova_likes',JSON.stringify(liked));
+}
+
+function card(v){
+ const el=document.createElement('article');
+ el.className='card';
+ const poster=document.createElement('div');
+ poster.className='poster';
+ poster.textContent=v.poster||'▶';
+ if(v.posterURL){
+  const img=document.createElement('img');
+  img.src=v.posterURL;poster.textContent='';poster.append(img);
+ }
+ const info=document.createElement('div');info.className='info';
+ const h=document.createElement('h3');h.textContent=v.title;
+ const creator=document.createElement('p');creator.textContent=v.creator;
+ const stats=document.createElement('div');stats.className='stats';
+ stats.textContent=compact(v.views)+' views · '+compact(v.likes)+' likes';
+ const actions=document.createElement('div');actions.className='card-actions';
+ const play=document.createElement('button');play.textContent='▶ Watch';
+ play.onclick=()=>openVideo(v.id);
+ const like=document.createElement('button');
+ like.textContent=liked.includes(v.id)?'♥ Liked':'♡ Like';
+ like.onclick=()=>likeVideo(v.id);
+ const follow=document.createElement('button');
+ follow.textContent=v.followers.includes(user)&&user? 'Following':'Follow';
+ follow.onclick=()=>followCreator(v.id);
+ actions.append(play,like,follow);
+ info.append(h,creator,stats,actions);
+ el.append(poster,info);
+ return el;
+}
+
+function render(){
+ ['homeGrid','browseGrid','shortGrid'].forEach(id=>{
+  document.getElementById(id).innerHTML='';
+ });
+ videos.forEach(v=>{
+  document.getElementById('homeGrid').append(card(v));
+  document.getElementById('browseGrid').append(card(v));
+  if(v.category==='Shorts')document.getElementById('shortGrid').append(card(v));
+ });
+}
+
+function renderList(){
+ const grid=document.getElementById('listGrid');grid.innerHTML='';
+ const items=videos.filter(v=>favorites.includes(v.id));
+ if(!items.length){grid.innerHTML='<p class="empty">Your list is empty.</p>';return}
+ items.forEach(v=>grid.append(card(v)));
+}
+
+function likeVideo(id){
+ if(!user){page('auth');return}
+ const v=videos.find(x=>x.id===id);
+ if(liked.includes(id)){liked=liked.filter(x=>x!==id);v.likes=Math.max(0,v.likes-1)}
+ else{liked.push(id);v.likes++}
+ save();render();
+ if(current===id)updateStats();
+}
+
+function followCreator(id){
+ if(!user){page('auth');return}
+ const v=videos.find(x=>x.id===id);
+ if(v.followers.includes(user)){
+  v.followers=v.followers.filter(x=>x!==user);
+ }else{v.followers.push(user)}
+ render();
+ if(current===id)updateStats();
+}
+
+function updateStats(){
+ const v=videos.find(x=>x.id===current);
+ document.getElementById('videoStats').textContent=
+ compact(v.views)+' views · '+compact(v.likes)+' likes';
+ document.getElementById('likeButton').textContent=
+ liked.includes(v.id)?'♥ Liked':'♡ Like';
+ document.getElementById('followButton').textContent=
+ user&&v.followers.includes(user)?'Following':'+ Follow';
+}
+
+function openVideo(id){
+ current=id;
+ const v=videos.find(x=>x.id===id);
+ if(v.file){
+  const player=document.getElementById('videoPlayer');
+  player.src=URL.createObjectURL(v.file);
+ }else{
+  document.getElementById('videoPlayer').removeAttribute('src');
+  document.getElementById('videoPlayer').load();
+ }
+ v.views++;
+ document.getElementById('videoTitle').textContent=v.title;
+ document.getElementById('videoDesc').textContent=v.creator+' · '+v.category;
+ updateStats();renderComments();page('player');
+}
+
+function renderComments(){
+ const box=document.getElementById('comments');box.innerHTML='';
+ const v=videos.find(x=>x.id===current);
+ v.comments.forEach(c=>{
+  const d=document.createElement('div');d.className='comment';
+  const strong=document.createElement('strong');strong.textContent=c.user;
+  const p=document.createElement('p');p.textContent=c.text;
+  d.append(strong,p);box.append(d);
+ });
+}
+
+document.getElementById('likeButton').onclick=()=>likeVideo(current);
+document.getElementById('followButton').onclick=()=>followCreator(current);
+
+document.getElementById('commentForm').onsubmit=e=>{
+ e.preventDefault();
+ if(!user){page('auth');return}
+ const input=document.getElementById('commentInput');
+ if(!input.value.trim())return;
+ videos.find(x=>x.id===current).comments.push({user,text:input.value.trim()});
+ input.value='';renderComments();
+};
+
+document.getElementById('uploadForm').onsubmit=e=>{
+ e.preventDefault();
+ if(!user){page('auth');return}
+ const file=document.getElementById('videoFile').files[0];
+ if(!file)return;
+ const poster=document.getElementById('posterFile').files[0];
+ videos.unshift({
+  id:Date.now(),
+  title:document.getElementById('title').value,
+  creator:document.getElementById('creator').value,
+  category:document.getElementById('category').value,
+  description:document.getElementById('description').value,
+  views:0,likes:0,comments:[],followers:[],
+  file,posterURL:poster?URL.createObjectURL(poster):''
+ });
+ render();e.target.reset();page('browse');
+ alert('Added to this browser session.');
+};
+
+function searchVideos(){
+ const q=document.getElementById('search').value.toLowerCase();
+ const grid=document.getElementById('browseGrid');grid.innerHTML='';
+ const result=videos.filter(v=>
+  (v.title+' '+v.creator+' '+v.category).toLowerCase().includes(q)
+ );
+ if(!result.length)grid.innerHTML='<p class="empty">No results found.</p>';
+ result.forEach(v=>grid.append(card(v)));
+ page('browse');
+}
+
+function toggleAuth(){
+ registerMode=!registerMode;
+ document.getElementById('authTitle').textContent=registerMode?'Create Your Account':'Welcome to CINOVA';
+ document.getElementById('authSubmit').textContent=registerMode?'Sign Up':'Login';
+ document.getElementById('switchText').innerHTML=registerMode?
+ 'Already registered? <a onclick="toggleAuth()">Login</a>':
+ 'New to CINOVA? <a onclick="toggleAuth()">Create Account</a>';
+}
+
+document.getElementById('authForm').onsubmit=e=>{
+ e.preventDefault();
+ const email=document.getElementById('email').value;
+ const password=document.getElementById('password').value;
+ let accounts=JSON.parse(localStorage.getItem('cinova_accounts')||'{}');
+ if(registerMode){
+  if(accounts[email]){alert('Account already exists.');return}
+  accounts[email]=password;
+  localStorage.setItem('cinova_accounts',JSON.stringify(accounts));
+ }else if(accounts[email]!==password){
+  alert('Demo login failed. Create an account first.');
+  return;
+ }
+ user=email;localStorage.setItem('cinova_user',user);
+ document.getElementById('accountBtn').textContent='Account';
+ e.target.reset();page('home');
+};
+
+function logout(){
+ user='';localStorage.removeItem('cinova_user');
+ document.getElementById('accountBtn').textContent='Login';
+ page('home');
+}
+
+document.getElementById('accountBtn').onclick=()=>page(user?'profile':'auth');
+render();
+</script>
+</body>
+</html>
